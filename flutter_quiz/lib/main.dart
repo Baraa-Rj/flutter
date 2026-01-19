@@ -66,6 +66,31 @@ class _QuizScreenState extends State<QuizScreen> {
       'options': ['Au', 'Ag', 'Fe', 'Pb'],
       'answer': 'Au',
     },
+    {
+      'question': 'Who painted the Mona Lisa?',
+      'options': [
+        'Vincent van Gogh',
+        'Pablo Picasso',
+        'Leonardo da Vinci',
+        'Claude Monet',
+      ],
+      'answer': 'Leonardo da Vinci',
+    },
+    {
+      'question': 'What is the smallest prime number?',
+      'options': ['0', '1', '2', '3'],
+      'answer': '2',
+    },
+    {
+      'question': 'Which planet is known as the Red Planet?',
+      'options': ['Earth', 'Mars', 'Venus', 'Jupiter'],
+      'answer': 'Mars',
+    },
+    {
+      'question': 'What is the hardest natural substance on Earth?',
+      'options': ['Gold', 'Iron', 'Diamond', 'Silver'],
+      'answer': 'Diamond',
+    },
   ];
   void answerQuestion(String selectedAnswer) {
     String correctAnswer = questions[currentQuestionIndex]['answer'] as String;
@@ -80,16 +105,44 @@ class _QuizScreenState extends State<QuizScreen> {
     });
   }
 
+  void resetQuiz() {
+    setState(() {
+      currentQuestionIndex = 0;
+      score = 0;
+      quizCompleted = false;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Flutter Quiz App')),
       body: quizCompleted
           ? Center(
-              child: Text(
-                'Quiz Completed!\nYour score: $score/${questions.length}',
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.emoji_events,
+                    size: 100,
+                    color: Colors.amber,
+                  ),
+                  const SizedBox(height: 20),
+                  const Text(
+                    'Congratulations!',
+                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+                  ),
+                  Text(
+                    'Quiz Completed!\nYour score: $score/${questions.length}',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 24),
+                  ),
+                  const SizedBox(height: 20),
+                  ElevatedButton(
+                    onPressed: resetQuiz,
+                    child: const Text('Restart Quiz'),
+                  ),
+                ],
               ),
             )
           : Padding(
@@ -98,8 +151,18 @@ class _QuizScreenState extends State<QuizScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
+                    'Question ${currentQuestionIndex + 1}/${questions.length}',
+                    style: const TextStyle(fontSize: 18, color: Colors.grey),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
                     questions[currentQuestionIndex]['question'] as String,
-                    style: const TextStyle(fontSize: 20),
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 20),
                   ...(questions[currentQuestionIndex]['options']
