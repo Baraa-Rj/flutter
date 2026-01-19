@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 void main() {
@@ -84,10 +86,100 @@ class WelcomeScreen extends StatelessWidget {
   }
 }
 
+class ResultsScreen extends StatelessWidget {
+  final int score;
+  final int totalQuestions;
+  final int timeElapsed;
+
+  const ResultsScreen({
+    super.key,
+    required this.score,
+    required this.totalQuestions,
+    required this.timeElapsed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final percentage = (score / totalQuestions * 100).toStringAsFixed(1);
+    
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Quiz Results'),
+      ),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.emoji_events,
+                size: 120,
+                color: Colors.amber,
+              ),
+              const SizedBox(height: 30),
+              const Text(
+                'Congratulations!',
+                style: TextStyle(
+                  fontSize: 32,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.deepPurple,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                '$score / $totalQuestions',
+                style: const TextStyle(
+                  fontSize: 48,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.deepPurple,
+                ),
+              ),
+              Text(
+                '$percentage% Correct',
+                style: TextStyle(
+                  fontSize: 20,
+                  color: Colors.grey[600],
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'Time: ${timeElapsed}s',
+                style: TextStyle(
+                  fontSize: 18,
+                  color: Colors.grey[600],
+                ),
+              ),
+              const SizedBox(height: 40),
+              ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                icon: const Icon(Icons.home),
+                label: const Text('Back to Home'),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 30,
+                    vertical: 15,
+                  ),
+                  backgroundColor: Colors.deepPurple,
+                  foregroundColor: Colors.white,
+                  textStyle: const TextStyle(fontSize: 18),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 class _QuizScreenState extends State<QuizScreen> {
   int currentQuestionIndex = 0;
   int score = 0;
-  bool quizCompleted = false;
+  int _timeElapsed = 0;
+  Timer? _timer;
+
   final List<Map<String, Object>> questions = [
     {
       'question': 'What is the capital of France?',
@@ -157,25 +249,51 @@ class _QuizScreenState extends State<QuizScreen> {
     }
     setState(() {
       currentQuestionIndex++;
-      if (currentQuestionIndex >= questions.length) {
-        quizCompleted = true;
-      }
     });
+
+    // Navigate to results screen when quiz is complete
+    if (currentQuestionIndex >= questions.length) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => ResultsScreen(
+            score: score,
+            totalQuestions: questions.length,
+            timeElapsed: _timeElapsed,
+          ),
+        ),
+      );
+    }
   }
 
   void resetQuiz() {
     setState(() {
       currentQuestionIndex = 0;
       score = 0;
-      quizCompleted = false;
     });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      setState(() {
+        _timeElapsed++;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Flutter Quiz App'),
+        title: Text('Flutter Quiz App - Time Elapsed: $_timeElapsed seconds'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
@@ -183,35 +301,7 @@ class _QuizScreenState extends State<QuizScreen> {
           },
         ),
       ),
-      body: quizCompleted
-          ? Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.emoji_events,
-                    size: 100,
-                    color: Colors.amber,
-                  ),
-                  const SizedBox(height: 20),
-                  const Text(
-                    'Congratulations!',
-                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-                  ),
-                  Text(
-                    'Quiz Completed!\nYour score: $score/${questions.length}',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 24),
-                  ),
-                  const SizedBox(height: 20),
-                  ElevatedButton(
-                    onPressed: resetQuiz,
-                    child: const Text('Restart Quiz'),
-                  ),
-                ],
-              ),
-            )
-          : Padding(
+      body: Padding(
               padding: const EdgeInsets.all(16.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
